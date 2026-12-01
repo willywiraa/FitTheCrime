@@ -58,6 +58,7 @@
       beat = HEADLINE;
       court.cue('whoosh');
     });
+    at(1.05, () => court.cue('extra'));
     at(1.4, () => (beat = DONE));
   }
 

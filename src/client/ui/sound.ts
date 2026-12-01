@@ -1,10 +1,11 @@
 /**
- * Small synthesized cues (Web Audio, no sound files): bells from inharmonic
- * sine partials, simple oscillator tones, and filtered noise for thuds,
- * paper and crowds.
+ * Sound cues. Most play a recorded file from public/sfx/ (made with ElevenLabs
+ * by scripts/make-sounds.mjs). Until a file has loaded, or if it fails to,
+ * the cue is synthesized with Web Audio instead: bells from inharmonic sine
+ * partials, simple oscillator tones, and filtered noise for thuds, paper and
+ * crowds.
  */
 export type Cue =
-  // The courtroom
   | 'flip'
   | 'select'
   | 'count'
@@ -16,18 +17,38 @@ export type Cue =
   | 'boo'
   | 'murmur'
   | 'whoosh'
+  | 'extra'
   | 'pop'
   | 'squeak'
   | 'rumble'
   | 'scribble'
   | 'thud'
-  | 'twinkle'
-  // The earlier soul game, removed with it
-  | 'eye'
-  | 'rise'
-  | 'return'
-  | 'fall'
-  | 'day';
+  | 'twinkle';
+
+/**
+ * How loud each recorded cue peaks (0–1). Files come at different volumes, so
+ * every one is scaled to its level here. Crowds sit lower: they fill more time.
+ * `select` has no file; a short synthesized tick suits a button better.
+ */
+const LEVELS: Readonly<Partial<Record<Cue, number>>> = {
+  gavel: 1,
+  stamp: 0.85,
+  clang: 0.7,
+  thud: 0.7,
+  extra: 0.75,
+  coins: 0.6,
+  whoosh: 0.6,
+  flip: 0.6,
+  cheer: 0.5,
+  boo: 0.45,
+  murmur: 0.45,
+  rumble: 0.5,
+  pop: 0.5,
+  squeak: 0.5,
+  scribble: 0.5,
+  twinkle: 0.45,
+  count: 0.4,
+};
 
 type Note =
   | { bell: number; at?: number; len: number; vol: number }
@@ -71,6 +92,8 @@ const CUES: Readonly<Record<Cue, readonly Note[]>> = {
   ],
   murmur: [{ noise: 'bandpass', f: 620, q: 0.8, attack: 0.2, len: 0.8, vol: 0.22 }],
   whoosh: [{ noise: 'bandpass', f: 500, to: 2600, q: 1.2, attack: 0.15, len: 0.38, vol: 0.32 }],
+  // A spoken line; nothing to synthesize in its place.
+  extra: [],
   pop: [{ wave: 'sine', f: 480, to: 960, len: 0.1, vol: 0.12 }],
   squeak: [
     { wave: 'sine', f: 1400, to: 2100, len: 0.09, vol: 0.05 },
@@ -89,12 +112,6 @@ const CUES: Readonly<Record<Cue, readonly Note[]>> = {
     { wave: 'sine', f: 120, to: 60, len: 0.2, vol: 0.35 },
   ],
   twinkle: bells([2093, 2637, 3136], 0.06, 0.35, 0.035),
-
-  eye: bells([1320], 0, 0.3, 0.04),
-  rise: [...bells([880], 0, 1.6, 0.14), ...bells([1320], 0, 1.2, 0.06, 0.12)],
-  return: [...bells([660], 0, 1.4, 0.13), ...bells([495], 0, 1.2, 0.07, 0.18)],
-  fall: bells([247], 0, 1.8, 0.18),
-  day: [...bells([523], 0, 1.2, 0.08), ...bells([784], 0, 1.6, 0.08, 0.25)],
 };
 
 const PARTIALS = [1, 2.76, 5.4];
@@ -104,9 +121,53 @@ let noiseBuffer: AudioBuffer | null = null;
 
 function audio(): AudioContext | null {
   if (typeof AudioContext === 'undefined') return null;
-  context ??= new AudioContext();
+  if (!context) {
+    context = new AudioContext();
+    loadSamples(context);
+  }
   if (context.state === 'suspended') void context.resume();
   return context;
+}
+
+type Sample = { buffer: AudioBuffer; start: number; gain: number };
+
+const samples = new Map<Cue, Sample>();
+
+/**
+ * Where the sound starts (generated files can open with a little silence,
+ * which would put a gavel crack behind its animation) and how much to scale it
+ * so it peaks at `level`.
+ */
+function prepare(buffer: AudioBuffer, level: number): Sample {
+  let peak = 0;
+  for (let c = 0; c < buffer.numberOfChannels; c++)
+    for (const v of buffer.getChannelData(c)) peak = Math.max(peak, Math.abs(v));
+  const data = buffer.getChannelData(0);
+  const first = Math.max(0, data.findIndex((v) => Math.abs(v) > peak * 0.05));
+  const start = Math.max(0, first / buffer.sampleRate - 0.005);
+  return { buffer, start, gain: peak > 0 ? level / peak : 0 };
+}
+
+/** Fetches every recorded cue once, as soon as there is an AudioContext. */
+function loadSamples(ac: AudioContext): void {
+  for (const [cue, level] of Object.entries(LEVELS) as [Cue, number][]) {
+    fetch(`${import.meta.env.BASE_URL}sfx/${cue}.mp3`)
+      .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error(response.statusText))))
+      .then((data) => ac.decodeAudioData(data))
+      .then((buffer) => samples.set(cue, prepare(buffer, level)))
+      .catch(() => {
+        // The synthesized cue keeps playing in its place.
+      });
+  }
+}
+
+function playSample(ac: AudioContext, sample: Sample): void {
+  const source = ac.createBufferSource();
+  source.buffer = sample.buffer;
+  const gain = ac.createGain();
+  gain.gain.value = sample.gain;
+  source.connect(gain).connect(ac.destination);
+  source.start(ac.currentTime, sample.start);
 }
 
 /** One second of white noise, made once and reused. */
@@ -163,5 +224,7 @@ function play(ac: AudioContext, note: Note, start: number): void {
 export function playCue(cue: Cue): void {
   const ac = audio();
   if (!ac) return;
-  for (const note of CUES[cue]) play(ac, note, ac.currentTime);
+  const sample = samples.get(cue);
+  if (sample) playSample(ac, sample);
+  else for (const note of CUES[cue]) play(ac, note, ac.currentTime);
 }
