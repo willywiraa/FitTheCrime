@@ -50,7 +50,7 @@ npx devvit playtest <subreddit>    # install on your test subreddit and live-rel
 npm run deploy                     # check, test, build and upload a new version
 ```
 
-Create a small subreddit you moderate for testing first, and set `dev.subreddit` in `devvit.json` (or the `DEVVIT_SUBREDDIT` environment variable) to skip typing it. Installing the app posts today's docket; after that the scheduler posts one every day.
+Create a small subreddit you moderate for testing first, and set `dev.subreddit` in `devvit.json` (or the `DEVVIT_SUBREDDIT` environment variable) to skip typing it. Installing the app posts nothing. Post the first docket from the subreddit menu ("Fit the Crime: post today's docket"); after that the scheduler posts one every day at 00:00 UTC, never twice on the same day.
 
 ## Writing a case
 
@@ -61,7 +61,7 @@ Each case is one file in `src/shared/cases/`, listed in `src/shared/cases/index.
 ```
 devvit.json        Devvit app config: post entrypoints, server, permissions, menu, scheduler
 src/shared/        rules shared by client and server: cases, court logic, daily docket, streaks
-src/server/        the Devvit server (Hono): /api for the game, /internal for menu, install and schedule
+src/server/        the Devvit server (Hono): /api for the game, /internal for the menu and the schedule
 src/client/        the web view: splash.html (feed card) and game.html (the game), in Svelte
   ui/rig/          the character rig: one SVG puppet with moods, poses, walking and outfits
   ui/scenes/       the six punishment scenes and the small kit they share

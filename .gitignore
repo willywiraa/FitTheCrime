@@ -6,3 +6,7 @@ coverage/
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
+
+# Local secrets (API keys for asset scripts)
+.env
+.env.*

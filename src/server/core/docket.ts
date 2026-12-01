@@ -6,6 +6,7 @@ import { dayNumber, docketFor, shortDate, dateOfDay } from '@shared/daily';
 export const keys = {
   postDay: (postId: string) => `post:${postId}:day`,
   dayPost: (day: number) => `day:${day}:post`,
+  posting: (day: number) => `day:${day}:posting`,
   jury: (day: number, caseId: string) => `jury:${day}:${caseId}`,
   judges: (day: number) => `judges:${day}`,
   verdicts: (day: number, user: string) => `verdicts:${day}:${user}`,
@@ -26,20 +27,51 @@ export async function dayOfPost(postId: string | undefined): Promise<number> {
   return Number.isInteger(day) && day > 0 ? day : dayNumber(new Date());
 }
 
+function postUrl(id: string): string {
+  return `https://www.reddit.com/r/${context.subredditName}/comments/${id.replace(/^t3_/, '')}`;
+}
+
 /**
- * Posts today's docket in the current subreddit. With `onlyOnce`, does nothing
- * if today's post already exists (the daily schedule and the install trigger
- * may both fire on the first day).
+ * Today's post, unless a moderator removed it. If Reddit can't be asked, the
+ * post counts as still up: a missed day is better than a duplicate post.
  */
-export async function postTodaysDocket(onlyOnce: boolean): Promise<{ id: string; url: string } | null> {
+async function postStillUp(day: number): Promise<string | null> {
+  const id = await redis.get(keys.dayPost(day));
+  if (!id) return null;
+  try {
+    const post = await reddit.getPostById(id as `t3_${string}`);
+    return post.removed ? null : id;
+  } catch {
+    return id;
+  }
+}
+
+export type Posted = { url: string; isNew: boolean };
+
+/**
+ * Posts today's docket in the current subreddit, at most once a day. If today's
+ * post is up already, returns that one. Returns null while another call is in
+ * the middle of posting (a double click on the menu, or the menu at midnight).
+ */
+export async function postTodaysDocket(): Promise<Posted | null> {
   const day = dayNumber(new Date());
-  if (onlyOnce && (await redis.get(keys.dayPost(day)))) return null;
-  const docket = docketFor(day, CASE_IDS);
-  const post = await reddit.submitCustomPost({
-    title: `Docket #${day} (${shortDate(dateOfDay(day))}): ${nicknames(docket)}. How would you sentence them?`,
-    entry: 'default',
-  });
-  await redis.set(keys.postDay(post.id), String(day));
-  await redis.set(keys.dayPost(day), post.id);
-  return { id: post.id, url: `https://www.reddit.com/r/${context.subredditName}/comments/${post.id.replace(/^t3_/, '')}` };
+  const existing = await postStillUp(day);
+  if (existing) return { url: postUrl(existing), isNew: false };
+
+  const claim = keys.posting(day);
+  const token = `${Date.now()}:${Math.random()}`;
+  await redis.set(claim, token, { nx: true, expiration: new Date(Date.now() + 60_000) });
+  if ((await redis.get(claim)) !== token) return null;
+  try {
+    const docket = docketFor(day, CASE_IDS);
+    const post = await reddit.submitCustomPost({
+      title: `Docket #${day} (${shortDate(dateOfDay(day))}): ${nicknames(docket)}. How would you sentence them?`,
+      entry: 'default',
+    });
+    await redis.set(keys.postDay(post.id), String(day));
+    await redis.set(keys.dayPost(day), post.id);
+    return { url: postUrl(post.id), isNew: true };
+  } finally {
+    await redis.del(claim);
+  }
 }

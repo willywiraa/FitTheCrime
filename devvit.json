@@ -35,9 +35,6 @@
       }
     ]
   },
-  "triggers": {
-    "onAppInstall": "/internal/triggers/on-app-install"
-  },
   "scheduler": {
     "tasks": {
       "daily-docket": {
