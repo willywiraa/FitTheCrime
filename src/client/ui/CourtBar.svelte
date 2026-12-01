@@ -1,23 +1,17 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
   import type { Pictures } from '@shared/court/types';
   import CityTally from './CityTally.svelte';
+  import CourtMenu from './CourtMenu.svelte';
   import CrowdMeter from './CrowdMeter.svelte';
 
-  let {
-    caseNumber,
-    total,
-    crowd,
-    built,
-    end,
-  }: { caseNumber: number; total: number; crowd: number; built: Pictures[]; end?: Snippet } = $props();
+  let { caseNumber, total, crowd, built }: { caseNumber: number; total: number; crowd: number; built: Pictures[] } = $props();
 </script>
 
 <header class="bar">
   <span class="case">Case <b>{caseNumber}</b>/{total}</span>
   <CrowdMeter {crowd} />
   <CityTally {built} />
-  {#if end}<span class="end">{@render end()}</span>{/if}
+  <span class="end"><CourtMenu /></span>
 </header>
 
 <style>
@@ -50,6 +44,13 @@
       gap: 0.4rem 0.8rem;
       padding: 0.35rem 0.6rem;
       font-size: 0.9rem;
+    }
+  }
+
+  /* Small phones: closer together, so the menu button stays on the same row. */
+  @media (max-width: 420px) {
+    .bar {
+      gap: 0.4rem 0.5rem;
     }
   }
 </style>

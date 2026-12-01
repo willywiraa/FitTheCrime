@@ -178,6 +178,57 @@ describe('playing in the browser', () => {
     expect(text()).toContain('Case 2/3');
   });
 
+  it('opens the menu, which changes sound and text size and holds the game keys', async () => {
+    await start();
+    click(button('Menu'));
+    const dialog = document.querySelector('dialog')!;
+    expect(dialog.open).toBe(true);
+    expect(text()).toContain('How to play');
+    press('w');
+    expect(cards()[1].getAttribute('aria-pressed')).toBe('false');
+    click(button(/^ ?Off$/));
+    expect(button(/^ ?Off$/).getAttribute('aria-pressed')).toBe('true');
+    click(button('Larger'));
+    expect(document.documentElement.style.fontSize).toBe('140%');
+    click(button('Close menu'));
+    expect(dialog.open).toBe(false);
+    press('w');
+    expect(cards()[1].getAttribute('aria-pressed')).toBe('true');
+    // Settings stay after a reload.
+    stop();
+    await start();
+    expect(document.documentElement.style.fontSize).toBe('140%');
+    click(button('Menu'));
+    expect(button(/^ ?Off$/).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('guides a new judge through the first case, then stops', async () => {
+    await start();
+    const tip = () => document.querySelector('.clerk-note')?.textContent ?? '';
+    expect(tip()).toContain('tap the evidence tags');
+    press('1');
+    expect(tip()).toContain('pick the punishment card');
+    press('w');
+    expect(tip()).toContain('Press Sentence');
+    await judge('w');
+    expect(text()).toContain('Case 2/3');
+    expect(document.querySelector('.clerk-note')).toBeNull();
+    stop();
+    localStorage.removeItem('ftc.mock.v1');
+    await start();
+    expect(text()).toContain('Case 1/3');
+    expect(document.querySelector('.clerk-note')).toBeNull();
+  });
+
+  it('hides the tips for good when asked', async () => {
+    await start();
+    click(button('Hide tips'));
+    expect(document.querySelector('.clerk-note')).toBeNull();
+    stop();
+    await start();
+    expect(document.querySelector('.clerk-note')).toBeNull();
+  });
+
   it('plays a whole docket by keyboard and ends on the result card', async () => {
     await start();
     await judge('r');

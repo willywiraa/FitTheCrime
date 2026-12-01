@@ -20,9 +20,11 @@ export interface Settings {
   /** 0 = normal, 1 = large, 2 = larger. */
   textSize: 0 | 1 | 2;
   sound: boolean;
+  /** Set once the player has passed a first sentence or hidden the tips. */
+  tipsDone: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = { version: 1, textSize: 0, sound: true };
+export const DEFAULT_SETTINGS: Settings = { version: 1, textSize: 0, sound: true, tipsDone: false };
 
 /** In-memory fallback for when the browser blocks storage (some private modes and embedded views). */
 export function memoryStore(): KeyValueStore {

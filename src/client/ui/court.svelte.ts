@@ -53,6 +53,7 @@ class Court {
     if (judged === this.state || !file) return false;
     this.fresh = true;
     this.state = judged;
+    if (!this.settings.tipsDone) this.hideTips();
     const loggedOut = this.today?.username === null;
     api
       .verdict({ case: file.id, option })
@@ -89,6 +90,10 @@ class Court {
   setSound(sound: boolean): void {
     this.#setSettings({ ...this.settings, sound });
     if (sound) this.cue('select');
+  }
+
+  hideTips(): void {
+    this.#setSettings({ ...this.settings, tipsDone: true });
   }
 
   cue(cue: Cue): void {

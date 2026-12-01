@@ -100,7 +100,8 @@
   }
 
   function onClick(event: MouseEvent): void {
-    if (beat < DONE && !(event.target instanceof Element && event.target.closest('button'))) skip();
+    if (court.menuOpen || (event.target instanceof Element && event.target.closest('button, dialog'))) return;
+    if (beat < DONE) skip();
   }
 
   const last = $derived(day.index + 1 >= day.day.length);

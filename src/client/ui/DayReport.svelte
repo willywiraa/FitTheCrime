@@ -10,6 +10,7 @@
   import { onMount } from 'svelte';
   import { api, askToLogIn, toast } from '../platform';
   import CityTally from './CityTally.svelte';
+  import CourtMenu from './CourtMenu.svelte';
   import { court } from './court.svelte';
   import CrowdFace from './CrowdFace.svelte';
   import Character from './rig/Character.svelte';
@@ -85,6 +86,7 @@
 </script>
 
 <main class="report">
+  <div class="corner"><CourtMenu /></div>
   <header class="head">
     <p class="eyebrow">Docket #{today?.dayNumber} · {today ? shortDate(today.date) : ''} · Court is adjourned</p>
     <h1>{title.name}</h1>
@@ -135,6 +137,7 @@
 
 <style>
   .report {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -145,6 +148,17 @@
     margin: 0 auto;
     padding: 1rem 1rem 1.5rem;
     text-align: center;
+  }
+
+  .corner {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+
+  /* Keeps the centered heading clear of the menu button. */
+  .head {
+    padding-inline: 3rem;
   }
 
   .head h1 {

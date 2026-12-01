@@ -38,6 +38,16 @@
           : null,
   );
 
+  // A new judge gets one note on the first case that follows along: evidence, then a card, then Sentence.
+  const tips = $derived(!court.settings.tipsDone && day.index === 0);
+  const tip = $derived(
+    selected !== null
+      ? 'Press Sentence and watch what happens. Every judge gets these same three cases today.'
+      : flipped.some(Boolean)
+        ? 'Now pick the punishment card you think fits the crime.'
+        : 'New judge? Read the case, then tap the evidence tags to look closer.',
+  );
+
   function react(name: Take['name']): void {
     take = { name, id: (untrack(() => take?.id) ?? 0) + 1 };
   }
@@ -96,8 +106,15 @@
 <svelte:window onkeydown={onKeydown} />
 
 {#if file}
-  <main class="screen">
+  <main class="screen" class:tips>
     <CourtBar caseNumber={day.index + 1} total={day.day.length} crowd={crowdOf(day, court.content!)} built={cityOf(day, court.content!)} />
+
+    {#if tips}
+      <aside class="clerk-note" aria-label="Tip">
+        <p aria-live="polite"><b>Clerk's note:</b> {tip}</p>
+        <button type="button" class="btn quiet hide" onclick={() => court.hideTips()}>Hide tips</button>
+      </aside>
+    {/if}
 
     <CaseFile {file} number={day.index + 1} {mood} {gaze} {take} {flipped} onflip={flip} />
 
@@ -143,6 +160,40 @@
 
   .choose .eyebrow {
     align-self: flex-start;
+  }
+
+  /* A clerk's sticky note: the same ink line and paper as the case file, in the gold of the folder tabs. */
+  .clerk-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.2rem 0.75rem;
+    padding: 0.45rem 0.5rem 0.45rem 0.9rem;
+    border: var(--line);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--gold) 30%, var(--paper));
+    box-shadow: var(--shadow-small);
+    animation: note-in 0.3s ease-out;
+  }
+
+  .clerk-note p {
+    flex: 1 1 16rem;
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .clerk-note .hide {
+    min-height: 2.75rem;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.85rem;
+  }
+
+  @keyframes note-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
   }
 
   .cards {
@@ -199,8 +250,19 @@
       max-width: 68rem;
     }
 
+    .screen.tips {
+      grid-template-areas:
+        'bar bar'
+        'note note'
+        'file choose';
+    }
+
     .screen > :global(:first-child) {
       grid-area: bar;
+    }
+
+    .clerk-note {
+      grid-area: note;
     }
 
     .screen > :global(.file) {
