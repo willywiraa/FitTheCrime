@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SCENE_LENGTH } from '../src/client/ui/scenes/index';
+import { sceneSeconds } from '../src/client/ui/scenes/index';
 
 type Svelte = typeof import('svelte');
 let svelte: Svelte | null = null;
@@ -86,8 +86,8 @@ describe('the feed card', () => {
   it("shows today's three defendants and opens court", async () => {
     await start('Splash');
     expect(text()).toContain('Docket #1');
-    expect(text()).toContain('Bu Ani');
-    expect(text()).toContain('Pak Harjo');
+    expect(text()).toContain('Miss Ani');
+    expect(text()).toContain('Mr Harjo');
     expect(text()).toContain('Dodi');
     expect(button('Open court').disabled).toBe(false);
   });
@@ -96,7 +96,7 @@ describe('the feed card', () => {
 describe('playing in the browser', () => {
   it('opens straight on the first case of the docket', async () => {
     await start();
-    expect(text()).toContain('Bu Ani');
+    expect(text()).toContain('Miss Ani');
     expect(text()).toContain('Stole bread from a bakery');
     expect(text()).toContain('Rp50,000');
     expect(text()).toContain('5 loaves');
@@ -126,7 +126,7 @@ describe('playing in the browser', () => {
     expect(text()).toContain('How Reddit ruled');
     expect(text()).toMatch(/You sided with \d+% of Reddit|Only \d+% of Reddit agreed/);
     press('Enter');
-    expect(text()).toContain('Pak Harjo');
+    expect(text()).toContain('Mr Harjo');
     expect(text()).toContain('Case 2/3');
   });
 
@@ -145,7 +145,7 @@ describe('playing in the browser', () => {
       flushSync();
       expect(text()).not.toContain('Too harsh!');
       // The scene mounted at the last flush; the crowd reacts when it has played out.
-      vi.advanceTimersByTime(SCENE_LENGTH.prison * 1000 + 50);
+      vi.advanceTimersByTime(sceneSeconds('prison') * 1000 + 50);
       flushSync();
       expect(text()).toContain('Too harsh!');
       expect(text()).toContain('Her kids wait alone');
@@ -171,10 +171,10 @@ describe('playing in the browser', () => {
   it('resumes on the next case after a reload', async () => {
     await start();
     await judge('e');
-    expect(text()).toContain('Pak Harjo');
+    expect(text()).toContain('Mr Harjo');
     stop();
     await start();
-    expect(text()).toContain('Pak Harjo');
+    expect(text()).toContain('Mr Harjo');
     expect(text()).toContain('Case 2/3');
   });
 

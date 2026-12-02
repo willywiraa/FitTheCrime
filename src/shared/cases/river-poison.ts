@@ -5,7 +5,7 @@ export const riverPoison: Case = {
   kind: 'pollution',
   nickname: 'the river poisoner',
   person: {
-    name: 'Pak Bambang',
+    name: 'Mr Bambang',
     role: 'Factory boss',
     look: {
       skin: 1,

@@ -5,7 +5,7 @@ export const goldenPromise: Case = {
   kind: 'fraud',
   nickname: 'the investment queen',
   person: {
-    name: 'Bu Rina',
+    name: 'Miss Rina',
     role: 'Investment queen',
     look: {
       skin: 0,

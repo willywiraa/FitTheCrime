@@ -5,7 +5,7 @@ export const hospitalMoney: Case = {
   kind: 'corruption',
   nickname: 'the hospital thief',
   person: {
-    name: 'Pak Harjo',
+    name: 'Mr Harjo',
     role: 'Head of City Health',
     look: {
       skin: 2,

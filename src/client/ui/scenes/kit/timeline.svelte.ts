@@ -3,6 +3,7 @@ import type { Mood, Outfit } from '@shared/court/types';
 import { court } from '../../court.svelte';
 import type { Facing, Gait, Gaze, Holding, Pose, Take, TakeName } from '../../rig/parts';
 import type { Cue } from '../../sound';
+import { SCENE_SPEED } from '../index';
 
 /** Everything about a character that a scene changes as it plays. */
 export interface ActorState {
@@ -105,10 +106,20 @@ export function playBeats<K extends string>(
       finish();
       return;
     }
-    const clock = playback.clock()?.getAnimations?.()[0];
-    if (clock && typeof requestAnimationFrame === 'function') {
+    const clockElement = playback.clock();
+    const clock = clockElement?.getAnimations?.()[0];
+    const stage = clockElement?.parentElement;
+    if (clock && stage && typeof requestAnimationFrame === 'function') {
+      // Slow every animation in the scene, including ones that start later. The clock slows too, so beats keep in step.
+      const slow = () => {
+        for (const animation of stage.getAnimations({ subtree: true })) {
+          if (animation.playbackRate !== SCENE_SPEED) animation.playbackRate = SCENE_SPEED;
+        }
+      };
+      slow();
       const tick = () => {
         if (finished) return;
+        slow();
         const time = Number(clock.currentTime ?? 0) / 1000;
         while (next < ordered.length && ordered[next].at <= time) apply(ordered[next++], true);
         if (time >= playback.length) end();
@@ -123,10 +134,10 @@ export function playBeats<K extends string>(
             if (finished) return;
             next++;
             apply(beat, true);
-          }, beat.at * 1000),
+          }, (beat.at * 1000) / SCENE_SPEED),
         );
       }
-      timers.push(setTimeout(end, playback.length * 1000));
+      timers.push(setTimeout(end, (playback.length * 1000) / SCENE_SPEED));
     }
   });
 

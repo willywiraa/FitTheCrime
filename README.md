@@ -2,7 +2,7 @@
 
 *Pick the punishment. Watch what happens. See how Reddit ruled.*
 
-A daily courtroom game for Reddit, built with Devvit Web. Every day a new post opens **a docket of three cases** in the cartoon city of Kota Damai: a mother who stole five loaves, an official who stole Rp500 billion meant for hospitals, a teenager who robbed a phone shop with a toy gun.
+A daily courtroom game for Reddit, built with Devvit Web. Every day a new post opens **a docket of three cases** in the cartoon city of Damai: a mother who stole five loaves, an official who stole Rp500 billion meant for hospitals, a teenager who robbed a phone shop with a toy gun.
 
 For each case you:
 

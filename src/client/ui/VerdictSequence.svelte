@@ -10,7 +10,7 @@
   import type { Take } from './rig/parts';
   import BanScene from './scenes/BanScene.svelte';
   import ChanceScene from './scenes/ChanceScene.svelte';
-  import { SCENE_LENGTH } from './scenes';
+  import { sceneSeconds } from './scenes';
   import PrisonScene from './scenes/PrisonScene.svelte';
   import RepayScene from './scenes/RepayScene.svelte';
   import SeizeScene from './scenes/SeizeScene.svelte';
@@ -81,7 +81,7 @@
     });
     at(scene, () => (beat = SCENE));
     // Scenes say when they are done; this is only a safety net.
-    at(scene + SCENE_LENGTH[verdict.option.scene] + 1.5, sceneEnded);
+    at(scene + sceneSeconds(verdict.option.scene) + 1.5, sceneEnded);
     return () => {
       for (const id of timers) clearTimeout(id);
     };

@@ -5,7 +5,7 @@ export const mangoTree: Case = {
   kind: 'theft',
   nickname: 'the mango grandpa',
   person: {
-    name: 'Pak Ujang',
+    name: 'Mr Ujang',
     role: 'Retired farmer',
     look: {
       skin: 4,

@@ -39,7 +39,7 @@ export function makeCase(id: string, amount: number, scenes: Option['scene'][] =
     id,
     kind: 'theft',
     nickname: `the ${id} thief`,
-    person: { name: 'Pak Test', role: 'Shop owner', look: { skin: 1, hair: 'short', outfit: 'shirt' }, mood: 'nervous' },
+    person: { name: 'Mr Test', role: 'Shop owner', look: { skin: 1, hair: 'short', outfit: 'shirt' }, mood: 'nervous' },
     crime: 'Took the money',
     amount,
     amountLabel: 'stolen',

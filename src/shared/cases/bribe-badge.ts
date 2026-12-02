@@ -5,7 +5,7 @@ export const bribeBadge: Case = {
   kind: 'power',
   nickname: 'the bribe cop',
   person: {
-    name: 'Pak Joko',
+    name: 'Mr Joko',
     role: 'Traffic officer',
     look: {
       skin: 3,

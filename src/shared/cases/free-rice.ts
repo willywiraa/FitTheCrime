@@ -5,7 +5,7 @@ export const freeRice: Case = {
   kind: 'power',
   nickname: 'the rice seller',
   person: {
-    name: 'Bu Siti',
+    name: 'Miss Siti',
     role: 'Village head',
     look: {
       skin: 3,

@@ -5,7 +5,7 @@ export const breadThief: Case = {
   kind: 'theft',
   nickname: 'the bread thief',
   person: {
-    name: 'Bu Ani',
+    name: 'Miss Ani',
     role: 'Mother of three',
     look: {
       skin: 3,

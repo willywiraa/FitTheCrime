@@ -5,7 +5,7 @@ export const schoolRoof: Case = {
   kind: 'corruption',
   nickname: 'the roof cheat',
   person: {
-    name: 'Pak Wawan',
+    name: 'Mr Wawan',
     role: 'Building contractor',
     look: {
       skin: 2,
