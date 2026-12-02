@@ -40,7 +40,7 @@ npm run check       # type-check the client (Svelte) and the server
 npm run build       # validate the cases, then build dist/client and dist/server
 ```
 
-`npm run dev:local` serves `/splash.html` (the feed card) and `/game.html` (the game). Add `?day=N` to play docket N, `?gallery` to see every character, mood and pose, and `?icon` to draw the app icon. The stand-in server keeps one player in `localStorage` and invents a believable crowd, so every screen can be tried offline. It is not part of the Reddit build.
+`npm run dev:local` opens `/game.html` in your browser and also serves `/splash.html` (the feed card) and `/game.html` (the game). Add `?day=N` to play docket N, `?gallery` to see every character, mood and pose, and `?icon` to draw the app icon. The stand-in server keeps one player in `localStorage` and invents a believable crowd, so every screen can be tried offline. It is not part of the Reddit build.
 
 ### On Reddit
 

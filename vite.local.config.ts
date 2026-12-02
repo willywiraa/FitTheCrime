@@ -10,6 +10,8 @@ export default defineConfig({
   root: fileURLToPath(new URL('./src/client', import.meta.url)),
   publicDir: fileURLToPath(new URL('./public', import.meta.url)),
   mode: 'offline',
+  // There is no index page: open the game itself.
+  server: { open: '/game.html' },
   plugins: [svelte()],
   resolve: { alias: { '@shared': fileURLToPath(new URL('./src/shared', import.meta.url)) } },
 });
