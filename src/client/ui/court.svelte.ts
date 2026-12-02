@@ -26,6 +26,10 @@ class Court {
   finished = $state.raw<FinishResponse | null>(null);
   settings = $state.raw<Settings>(loadSettings(this.#store));
   menuOpen = $state(false);
+  /** True while the player plays today's cases again. Replayed verdicts are not sent. */
+  replaying = $state(false);
+  /** The real day, kept aside during a replay. */
+  #kept: DayState | null = null;
   /** True right after a verdict is given, so its consequences play; false for one loaded from the server. */
   fresh = false;
 
@@ -54,6 +58,7 @@ class Court {
     this.fresh = true;
     this.state = judged;
     if (!this.settings.tipsDone) this.hideTips();
+    if (this.replaying) return true;
     const loggedOut = this.today?.username === null;
     api
       .verdict({ case: file.id, option })
@@ -67,10 +72,27 @@ class Court {
     return true;
   }
 
+  /** Play today's cases again, for fun. The first verdicts stay the ones that count. */
+  replay(): void {
+    if (!this.state || this.state.phase !== 'report' || this.replaying) return;
+    this.#kept = this.state;
+    this.replaying = true;
+    this.state = dayFrom(this.state.day, []);
+  }
+
+  /** Back to the result card of the real day. */
+  endReplay(): void {
+    if (!this.replaying || !this.#kept) return;
+    this.state = this.#kept;
+    this.#kept = null;
+    this.replaying = false;
+  }
+
   next(): void {
     if (!this.state) return;
     const moved = next(this.state);
     if (moved === this.state) return;
+    if (moved.phase === 'report' && this.replaying) return this.endReplay();
     this.state = moved;
     if (moved.phase === 'report') void this.#finish();
   }

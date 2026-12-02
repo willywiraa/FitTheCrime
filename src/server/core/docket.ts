@@ -1,9 +1,10 @@
 import { context, reddit, redis } from '@devvit/web/server';
 import { CASES, CASE_IDS } from '@shared/cases';
-import { DOCKET_SIZE, dayNumber, docketFor, shortDate, dateOfDay } from '@shared/daily';
+import { DOCKET_SIZE, dateKey, dateOfDay, dayNumber, docketFor, shortDate } from '@shared/daily';
 
 /** Redis keys, in one place. */
 export const keys = {
+  start: () => 'court:start',
   postDay: (postId: string) => `post:${postId}:day`,
   dayPost: (day: number) => `day:${day}:post`,
   posting: (day: number) => `day:${day}:posting`,
@@ -21,11 +22,24 @@ function nicknames(docket: readonly string[]): string {
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names.join('');
 }
 
+/** The UTC date of this subreddit's Docket #1: the day its court first opened. */
+export async function courtStart(): Promise<string> {
+  const known = await redis.get(keys.start());
+  if (known) return known;
+  await redis.set(keys.start(), dateKey(new Date()), { nx: true });
+  return (await redis.get(keys.start())) ?? dateKey(new Date());
+}
+
+/** Today's docket number in this subreddit. */
+export async function todayNumber(): Promise<number> {
+  return dayNumber(new Date(), await courtStart());
+}
+
 /** The docket shown by a post: the day it was created for, or today for posts made before that was recorded. */
 export async function dayOfPost(postId: string | undefined): Promise<number> {
   const stored = postId ? await redis.get(keys.postDay(postId)) : undefined;
   const day = Number(stored);
-  return Number.isInteger(day) && day > 0 ? day : dayNumber(new Date());
+  return Number.isInteger(day) && day > 0 ? day : await todayNumber();
 }
 
 /** A stored docket, if it is still a full docket of cases that exist. */
@@ -79,7 +93,8 @@ export type Posted = { url: string; isNew: boolean };
  * the middle of posting (a double click on the menu, or the menu at midnight).
  */
 export async function postTodaysDocket(): Promise<Posted | null> {
-  const day = dayNumber(new Date());
+  const start = await courtStart();
+  const day = dayNumber(new Date(), start);
   const existing = await postStillUp(day);
   if (existing) return { url: postUrl(existing), isNew: false };
 
@@ -90,7 +105,7 @@ export async function postTodaysDocket(): Promise<Posted | null> {
   try {
     const docket = await docketOf(day);
     const post = await reddit.submitCustomPost({
-      title: `Docket #${day} (${shortDate(dateOfDay(day))}): ${nicknames(docket)}. How would you sentence them?`,
+      title: `Docket #${day} (${shortDate(dateOfDay(day, start))}): ${nicknames(docket)}. How would you sentence them?`,
       entry: 'default',
     });
     await redis.set(keys.postDay(post.id), String(day));

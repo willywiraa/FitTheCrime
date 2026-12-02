@@ -2,6 +2,7 @@
   import type { Pictures } from '@shared/court/types';
   import CityTally from './CityTally.svelte';
   import CourtMenu from './CourtMenu.svelte';
+  import { court } from './court.svelte';
   import CrowdMeter from './CrowdMeter.svelte';
 
   let { caseNumber, total, crowd, built }: { caseNumber: number; total: number; crowd: number; built: Pictures[] } = $props();
@@ -9,6 +10,7 @@
 
 <header class="bar">
   <span class="case">Case <b>{caseNumber}</b>/{total}</span>
+  {#if court.replaying}<span class="replay">Replay · not counted</span>{/if}
   <CrowdMeter {crowd} />
   <CityTally {built} />
   <span class="end"><CourtMenu /></span>
@@ -33,6 +35,16 @@
 
   .case b {
     font-size: 1.15rem;
+  }
+
+  .replay {
+    padding: 0.1rem 0.5rem;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--gold) 35%, var(--paper));
+    font-size: 0.8rem;
+    font-weight: 800;
+    white-space: nowrap;
   }
 
   .end {

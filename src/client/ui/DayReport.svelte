@@ -1,6 +1,7 @@
 <script lang="ts">
   import Flame from '@lucide/svelte/icons/flame';
   import MessageSquare from '@lucide/svelte/icons/message-square';
+  import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
   import Tag from '@lucide/svelte/icons/tag';
   import Users from '@lucide/svelte/icons/users';
   import type { DayState } from '@shared/court/court';
@@ -131,6 +132,11 @@
       {flaired === 'done' ? 'Wearing your title' : 'Wear as flair'}
     </button>
   </div>
+
+  <button type="button" class="btn quiet replay" onclick={() => court.replay()}>
+    <RotateCcw size={16} aria-hidden="true" />
+    Replay today's cases
+  </button>
 
   <p class="next">Next docket in <b>{countdown}</b>. Three new cases every day.</p>
 </main>
@@ -289,6 +295,14 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
+  }
+
+  .replay {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    font-size: 0.9rem;
   }
 
   .next {

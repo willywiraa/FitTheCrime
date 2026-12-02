@@ -9,10 +9,10 @@ import type {
   VerdictResponse,
 } from '@shared/api';
 import { courtFor } from '@shared/cases';
-import { dateOfDay, dayNumber } from '@shared/daily';
+import { dateOfDay } from '@shared/daily';
 import { NO_STREAK, afterFinishing, countsFrom, currentStreak, isNextVerdict, type Streak } from '@shared/progress';
 import { Hono } from 'hono';
-import { dayOfPost, docketOf, keys } from '../core/docket';
+import { courtStart, dayOfPost, docketOf, keys, todayNumber } from '../core/docket';
 
 /** The routes the game calls from inside the post: /api/… */
 export const api = new Hono();
@@ -39,10 +39,10 @@ api.get('/today', async (c) => {
   const jury: Record<string, number[]> = {};
   for (const v of verdicts) jury[v.case] = await juryFor(day, v.case);
   const streak = username ? parse<Streak>(await redis.get(keys.streak(username)), NO_STREAK) : NO_STREAK;
-  const today = dayNumber(new Date());
+  const today = await todayNumber();
   return c.json<TodayResponse>({
     dayNumber: day,
-    date: dateOfDay(day),
+    date: dateOfDay(day, await courtStart()),
     isToday: day === today,
     docket,
     username,
@@ -76,7 +76,7 @@ api.post('/verdict', async (c) => {
 api.post('/finish', async (c) => {
   const day = await dayOfPost(context.postId);
   const username = await reddit.getCurrentUsername();
-  const today = dayNumber(new Date());
+  const today = await todayNumber();
   let streak = NO_STREAK;
   if (username) {
     streak = parse<Streak>(await redis.get(keys.streak(username)), NO_STREAK);

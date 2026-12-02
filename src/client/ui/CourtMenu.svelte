@@ -83,6 +83,9 @@
       </p>
     </section>
 
+    {#if court.replaying}
+      <button type="button" class="btn done" onclick={() => (court.endReplay(), close())}>End replay</button>
+    {/if}
     <button type="button" class="btn primary done" onclick={close}>Back to court</button>
   </div>
 </dialog>

@@ -243,4 +243,33 @@ describe('playing in the browser', () => {
     expect(button('Share in comments')).toBeTruthy();
     expect(text()).toContain('Next docket in');
   });
+
+  it('replays the docket without changing the verdicts that count', async () => {
+    await start();
+    await judge('r');
+    await judge('w');
+    await judge('q');
+    await settle();
+    const verdicts = () => document.querySelector('.verdicts')?.textContent ?? '';
+    const before = verdicts();
+    const saved = localStorage.getItem('ftc.mock.v1');
+
+    click(button("Replay today's cases"));
+    expect(text()).toContain('Case 1/3');
+    expect(text()).toContain('Replay · not counted');
+    await judge('q');
+    await judge('q');
+    await judge('r');
+    await settle();
+    expect(text()).toContain('Court is adjourned');
+    expect(verdicts()).toBe(before);
+    expect(localStorage.getItem('ftc.mock.v1')).toBe(saved);
+
+    // A replay can also be ended from the menu.
+    click(button("Replay today's cases"));
+    click(button('Menu'));
+    click(button('End replay'));
+    expect(text()).toContain('Court is adjourned');
+    expect(verdicts()).toBe(before);
+  });
 });

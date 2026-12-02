@@ -6,7 +6,10 @@ import { shuffle } from './rng';
  */
 export const DOCKET_SIZE = 3;
 
-/** Docket #1 is this UTC date. */
+/**
+ * Docket #1 for the stand-in server. On Reddit each subreddit counts from the
+ * day its court first opened instead (see courtStart on the server).
+ */
 export const FIRST_DAY = '2026-11-25';
 
 /** The first docket is chosen by hand, to open with the clearest contrast. */
@@ -26,14 +29,14 @@ export function dateKey(date: Date): string {
 }
 
 /** The docket number for a moment in time; never below 1. */
-export function dayNumber(date: Date): number {
-  const first = Date.parse(`${FIRST_DAY}T00:00:00Z`);
+export function dayNumber(date: Date, firstDay: string = FIRST_DAY): number {
+  const first = Date.parse(`${firstDay}T00:00:00Z`);
   return Math.max(1, Math.floor((utcMidnight(date) - first) / DAY_MS) + 1);
 }
 
 /** The UTC date of docket `n`. */
-export function dateOfDay(n: number): string {
-  const first = Date.parse(`${FIRST_DAY}T00:00:00Z`);
+export function dateOfDay(n: number, firstDay: string = FIRST_DAY): string {
+  const first = Date.parse(`${firstDay}T00:00:00Z`);
   return new Date(first + (n - 1) * DAY_MS).toISOString().slice(0, 10);
 }
 
