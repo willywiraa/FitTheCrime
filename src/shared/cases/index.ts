@@ -1,11 +1,17 @@
 import type { Case, CourtContent } from '../court/types';
+import { bagSnatch } from './bag-snatch';
 import { breadThief } from './bread-thief';
 import { bribeBadge } from './bribe-badge';
+import { examLeak } from './exam-leak';
+import { forestFire } from './forest-fire';
 import { freeRice } from './free-rice';
 import { goldenPromise } from './golden-promise';
 import { hospitalMoney } from './hospital-money';
+import { loanApp } from './loan-app';
 import { mangoTree } from './mango-tree';
+import { parkingBoss } from './parking-boss';
 import { phoneShop } from './phone-shop';
+import { powerPole } from './power-pole';
 import { prizeScam } from './prize-scam';
 import { riverPoison } from './river-poison';
 import { schoolRoof } from './school-roof';
@@ -22,6 +28,12 @@ export const CASES: readonly Case[] = [
   freeRice,
   prizeScam,
   mangoTree,
+  forestFire,
+  parkingBoss,
+  examLeak,
+  loanApp,
+  bagSnatch,
+  powerPole,
 ];
 
 export const CASE_IDS: readonly string[] = CASES.map((c) => c.id);

@@ -1,12 +1,13 @@
 import { context, reddit, redis } from '@devvit/web/server';
 import { CASES, CASE_IDS } from '@shared/cases';
-import { dayNumber, docketFor, shortDate, dateOfDay } from '@shared/daily';
+import { DOCKET_SIZE, dayNumber, docketFor, shortDate, dateOfDay } from '@shared/daily';
 
 /** Redis keys, in one place. */
 export const keys = {
   postDay: (postId: string) => `post:${postId}:day`,
   dayPost: (day: number) => `day:${day}:post`,
   posting: (day: number) => `day:${day}:posting`,
+  docket: (day: number) => `day:${day}:docket`,
   jury: (day: number, caseId: string) => `jury:${day}:${caseId}`,
   judges: (day: number) => `judges:${day}`,
   verdicts: (day: number, user: string) => `verdicts:${day}:${user}`,
@@ -25,6 +26,30 @@ export async function dayOfPost(postId: string | undefined): Promise<number> {
   const stored = postId ? await redis.get(keys.postDay(postId)) : undefined;
   const day = Number(stored);
   return Number.isInteger(day) && day > 0 ? day : dayNumber(new Date());
+}
+
+/** A stored docket, if it is still a full docket of cases that exist. */
+function storedDocket(raw: string | undefined | null): string[] | null {
+  try {
+    const ids: unknown = JSON.parse(raw ?? '');
+    const valid = Array.isArray(ids) && ids.length === DOCKET_SIZE && ids.every((id) => CASE_IDS.includes(id as string));
+    return valid ? (ids as string[]) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The cases of docket `day`, fixed the first time anyone asks for them. New
+ * cases reshuffle the pool, so without this a posted docket would change
+ * under its title.
+ */
+export async function docketOf(day: number): Promise<string[]> {
+  const key = keys.docket(day);
+  const known = storedDocket(await redis.get(key));
+  if (known) return known;
+  await redis.set(key, JSON.stringify(docketFor(day, CASE_IDS)), { nx: true });
+  return storedDocket(await redis.get(key)) ?? docketFor(day, CASE_IDS);
 }
 
 function postUrl(id: string): string {
@@ -63,7 +88,7 @@ export async function postTodaysDocket(): Promise<Posted | null> {
   await redis.set(claim, token, { nx: true, expiration: new Date(Date.now() + 60_000) });
   if ((await redis.get(claim)) !== token) return null;
   try {
-    const docket = docketFor(day, CASE_IDS);
+    const docket = await docketOf(day);
     const post = await reddit.submitCustomPost({
       title: `Docket #${day} (${shortDate(dateOfDay(day))}): ${nicknames(docket)}. How would you sentence them?`,
       entry: 'default',

@@ -8,11 +8,11 @@ import type {
   TodayResponse,
   VerdictResponse,
 } from '@shared/api';
-import { CASE_IDS, courtFor } from '@shared/cases';
-import { dateOfDay, dayNumber, docketFor } from '@shared/daily';
+import { courtFor } from '@shared/cases';
+import { dateOfDay, dayNumber } from '@shared/daily';
 import { NO_STREAK, afterFinishing, countsFrom, currentStreak, isNextVerdict, type Streak } from '@shared/progress';
 import { Hono } from 'hono';
-import { dayOfPost, keys } from '../core/docket';
+import { dayOfPost, docketOf, keys } from '../core/docket';
 
 /** The routes the game calls from inside the post: /api/… */
 export const api = new Hono();
@@ -33,7 +33,7 @@ async function juryFor(day: number, caseId: string): Promise<number[]> {
 
 api.get('/today', async (c) => {
   const day = await dayOfPost(context.postId);
-  const docket = docketFor(day, CASE_IDS);
+  const docket = await docketOf(day);
   const username = (await reddit.getCurrentUsername()) ?? null;
   const verdicts = username ? parse<PlayerVerdict[]>(await redis.get(keys.verdicts(day, username)), []) : [];
   const jury: Record<string, number[]> = {};
@@ -57,7 +57,7 @@ api.get('/today', async (c) => {
 api.post('/verdict', async (c) => {
   const body = await c.req.json<PlayerVerdict>();
   const day = await dayOfPost(context.postId);
-  const content = courtFor(docketFor(day, CASE_IDS));
+  const content = courtFor(await docketOf(day));
   const username = await reddit.getCurrentUsername();
   if (!username) {
     // Logged-out players can play, but their votes are not counted.
@@ -81,7 +81,7 @@ api.post('/finish', async (c) => {
   if (username) {
     streak = parse<Streak>(await redis.get(keys.streak(username)), NO_STREAK);
     const verdicts = parse<PlayerVerdict[]>(await redis.get(keys.verdicts(day, username)), []);
-    const done = verdicts.length >= docketFor(day, CASE_IDS).length;
+    const done = verdicts.length >= (await docketOf(day)).length;
     if (done && !(await redis.get(keys.finished(day, username)))) {
       await redis.set(keys.finished(day, username), '1');
       await redis.incrBy(keys.judges(day), 1);
