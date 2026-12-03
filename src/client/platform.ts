@@ -1,6 +1,8 @@
 import type {
+  ArchiveResponse,
   FinishResponse,
   OkResponse,
+  PastDocket,
   PlayerVerdict,
   TodayResponse,
   VerdictResponse,
@@ -40,7 +42,17 @@ export const api = {
   finish: () => call<FinishResponse>('POST', 'finish'),
   share: (text: string) => call<OkResponse>('POST', 'share', { text }),
   flair: (title: string) => call<OkResponse>('POST', 'flair', { title }),
+  archive: () => call<ArchiveResponse>('GET', 'archive'),
 };
+
+/** Open another docket's post. Must be called from a click. */
+export async function openDocket(docket: PastDocket): Promise<void> {
+  if (OFFLINE) {
+    location.href = `./game.html?day=${docket.dayNumber}`;
+    return;
+  }
+  (await devvit()).navigateToPost(docket.postId as `t3_${string}`);
+}
 
 /** From the feed card to the full-size game. Must be called from a click. */
 export async function openGame(event: MouseEvent): Promise<void> {

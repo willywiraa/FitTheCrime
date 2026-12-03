@@ -3,13 +3,16 @@
   import MessageSquare from '@lucide/svelte/icons/message-square';
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
   import Tag from '@lucide/svelte/icons/tag';
+  import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import Users from '@lucide/svelte/icons/users';
+  import type { PastDocket } from '@shared/api';
+  import { CASES } from '@shared/cases';
   import type { DayState } from '@shared/court/court';
   import { TITLES, dayReport, fairnessLine } from '@shared/court/report';
   import { secondsUntilNextDay, shortDate } from '@shared/daily';
   import { majority, percent } from '@shared/progress';
   import { onMount } from 'svelte';
-  import { api, askToLogIn, toast } from '../platform';
+  import { api, askToLogIn, openDocket, toast } from '../platform';
   import CityTally from './CityTally.svelte';
   import CourtMenu from './CourtMenu.svelte';
   import { court } from './court.svelte';
@@ -44,6 +47,16 @@
     return () => clearInterval(id);
   });
   const countdown = $derived(`${Math.floor(seconds / 3600)}h ${Math.floor((seconds % 3600) / 60)}m`);
+
+  /** Other recent dockets, to catch up on. */
+  let past = $state<PastDocket[]>([]);
+  onMount(() => {
+    api
+      .archive()
+      .then(({ dockets }) => (past = dockets))
+      .catch((error) => console.error(error));
+  });
+  const looks = (docket: PastDocket) => docket.docket.map((id) => CASES.find((c) => c.id === id)).filter((c) => c !== undefined);
 
   let sharing = $state<'idle' | 'busy' | 'done'>('idle');
   let flaired = $state<'idle' | 'busy' | 'done'>('idle');
@@ -135,10 +148,36 @@
 
   <button type="button" class="btn quiet replay" onclick={() => court.replay()}>
     <RotateCcw size={16} aria-hidden="true" />
-    Replay today's cases
+    Replay these cases
   </button>
 
   <p class="next">Next docket in <b>{countdown}</b>. Three new cases every day.</p>
+
+  {#if past.length}
+    <section class="past" aria-labelledby="past-title">
+      <h2 id="past-title" class="eyebrow">More dockets</h2>
+      <ul>
+        {#each past as docket (docket.dayNumber)}
+          <li>
+            <button type="button" class="past-row" onclick={() => openDocket(docket)}>
+              <span class="faces" aria-hidden="true">
+                {#each looks(docket) as file (file.id)}
+                  <span class="face"><Character look={file.person.look} mood="neutral" framing="bust" idle={false} /></span>
+                {/each}
+              </span>
+              <span class="label">
+                <b>Docket #{docket.dayNumber}</b>
+                <span>{docket.isToday ? 'Today' : shortDate(docket.date)}</span>
+              </span>
+              <span class="state" class:done={docket.judged}>{docket.judged ? 'Judged' : 'Play'}</span>
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
+          </li>
+        {/each}
+      </ul>
+      <p class="note">Only today's docket keeps your streak going.</p>
+    </section>
+  {/if}
 </main>
 
 <style>
@@ -303,6 +342,99 @@
     gap: 0.35rem;
     min-height: 2.75rem;
     font-size: 0.9rem;
+  }
+
+  .past {
+    width: 100%;
+    margin-top: 0.5rem;
+    padding-top: 0.9rem;
+    border-top: 2px dashed rgb(31 42 68 / 0.25);
+    text-align: left;
+  }
+
+  .past ul {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .past-row {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.6rem 0.35rem 0.4rem;
+    border: var(--line);
+    border-radius: 12px;
+    background: #fffdf7;
+    box-shadow: var(--shadow-small);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    transition:
+      transform 0.12s ease,
+      box-shadow 0.12s ease;
+  }
+
+  .past-row:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .past-row:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--ink);
+  }
+
+  .faces {
+    display: flex;
+    flex: none;
+  }
+
+  .face {
+    display: block;
+    width: 2.1rem;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: #e4ecef;
+    overflow: hidden;
+  }
+
+  .face + .face {
+    margin-left: -0.5rem;
+  }
+
+  .label {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.15;
+  }
+
+  .label span {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+
+  .state {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--red-deep);
+  }
+
+  .state.done {
+    color: var(--green-deep);
+  }
+
+  .past .note {
+    margin: 0.5rem 0 0;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
   }
 
   .next {

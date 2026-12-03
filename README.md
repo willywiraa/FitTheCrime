@@ -26,7 +26,9 @@ After three cases, the result card gives you a judge title (Iron, Fixer, Kind or
 | User flair | "Wear as flair" sets your judge title as flair in the community. |
 | Login prompt | Logged-out players can play; their votes are not counted, and saving asks them to log in. |
 
-Each post keeps its own docket, so older posts stay playable as an archive. Only today's docket counts toward the streak.
+Each post keeps its own docket, so older posts stay playable as an archive: the result card lists the last week of dockets, marks the ones you judged, and opens any of them in one tap. Only today's docket counts toward the streak. "Replay these cases" plays a docket again for fun; your first verdicts are the ones that count.
+
+The pool holds 24 cases from the cartoon city of Damai, each built so the crowd splits: no punishment is best on every count, and one piece of evidence in each case changes the picture. Docket #1 in a subreddit is the day its first docket was posted, and each docket's cases are fixed once it is posted, so adding cases never changes an old post.
 
 ## Run it
 

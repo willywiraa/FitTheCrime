@@ -1,8 +1,10 @@
 import { context, reddit, redis } from '@devvit/web/server';
 import type {
+  ArchiveResponse,
   FinishResponse,
   FlairRequest,
   OkResponse,
+  PastDocket,
   PlayerVerdict,
   ShareRequest,
   TodayResponse,
@@ -52,6 +54,31 @@ api.get('/today', async (c) => {
     streak: currentStreak(streak, today),
     bestStreak: streak.best,
   });
+});
+
+/** How many other dockets the result card lists. */
+const ARCHIVE_SIZE = 7;
+
+api.get('/archive', async (c) => {
+  const today = await todayNumber();
+  const start = await courtStart();
+  const shown = await dayOfPost(context.postId);
+  const username = await reddit.getCurrentUsername();
+  const dockets: PastDocket[] = [];
+  for (let day = today; day >= 1 && dockets.length < ARCHIVE_SIZE; day--) {
+    if (day === shown) continue;
+    const postId = await redis.get(keys.dayPost(day));
+    if (!postId) continue;
+    dockets.push({
+      dayNumber: day,
+      date: dateOfDay(day, start),
+      isToday: day === today,
+      postId,
+      docket: await docketOf(day),
+      judged: username ? Boolean(await redis.get(keys.finished(day, username))) : false,
+    });
+  }
+  return c.json<ArchiveResponse>({ dockets });
 });
 
 api.post('/verdict', async (c) => {

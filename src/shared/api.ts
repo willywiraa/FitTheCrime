@@ -53,6 +53,24 @@ export interface FlairRequest {
   title: string;
 }
 
+/** One entry of GET /api/archive. */
+export interface PastDocket {
+  dayNumber: number;
+  /** YYYY-MM-DD (UTC). */
+  date: string;
+  isToday: boolean;
+  /** The docket's post, "t3_…". */
+  postId: string;
+  docket: string[];
+  /** True when this player finished that docket. */
+  judged: boolean;
+}
+
+/** GET /api/archive: the other recent dockets in this subreddit, newest first. */
+export interface ArchiveResponse {
+  dockets: PastDocket[];
+}
+
 export interface OkResponse {
   ok: boolean;
   message?: string;

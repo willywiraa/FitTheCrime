@@ -242,6 +242,11 @@ describe('playing in the browser', () => {
     expect(text()).toContain('You were tougher on the hospital thief.');
     expect(button('Share in comments')).toBeTruthy();
     expect(text()).toContain('Next docket in');
+    // The other recent dockets, without the one just played.
+    const rows = [...document.querySelectorAll('.past-row')].map((row) => row.textContent ?? '');
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.some((row) => row.includes('Docket #1'))).toBe(false);
+    expect(rows[0]).toMatch(/Docket #\d+\s*Today/);
   });
 
   it('replays the docket without changing the verdicts that count', async () => {
@@ -254,7 +259,7 @@ describe('playing in the browser', () => {
     const before = verdicts();
     const saved = localStorage.getItem('ftc.mock.v1');
 
-    click(button("Replay today's cases"));
+    click(button('Replay these cases'));
     expect(text()).toContain('Case 1/3');
     expect(text()).toContain('Replay · not counted');
     await judge('q');
@@ -266,7 +271,7 @@ describe('playing in the browser', () => {
     expect(localStorage.getItem('ftc.mock.v1')).toBe(saved);
 
     // A replay can also be ended from the menu.
-    click(button("Replay today's cases"));
+    click(button('Replay these cases'));
     click(button('Menu'));
     click(button('End replay'));
     expect(text()).toContain('Court is adjourned');

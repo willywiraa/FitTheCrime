@@ -1,4 +1,5 @@
 import type {
+  ArchiveResponse,
   FinishResponse,
   OkResponse,
   PlayerVerdict,
@@ -108,9 +109,29 @@ function finish(): FinishResponse {
   return { judges: judgesToday(day) + 1, streak: currentStreak(state.streak, today()), bestStreak: state.streak.best };
 }
 
+/** The other recent dockets, as if each had been posted on its day. */
+function archive(): ArchiveResponse {
+  const state = load();
+  const shown = playedDay();
+  const dockets: ArchiveResponse['dockets'] = [];
+  for (let day = today(); day >= 1 && dockets.length < 7; day--) {
+    if (day === shown) continue;
+    dockets.push({
+      dayNumber: day,
+      date: dateOfDay(day),
+      isToday: day === today(),
+      postId: `t3_mock${day}`,
+      docket: docketFor(day, CASE_IDS),
+      judged: state.days[day]?.finished ?? false,
+    });
+  }
+  return { dockets };
+}
+
 export async function mockCall<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
   let result: unknown;
   if (method === 'GET' && path === 'today') result = todayResponse();
+  else if (method === 'GET' && path === 'archive') result = archive();
   else if (path === 'verdict') result = verdict(body as PlayerVerdict);
   else if (path === 'finish') result = finish();
   else if (path === 'share' || path === 'flair') result = { ok: true, message: 'Saved (offline)' } satisfies OkResponse;
