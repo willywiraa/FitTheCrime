@@ -45,5 +45,8 @@
   },
   "marketingAssets": {
     "icon": "assets/icon.png"
+  },
+  "dev": {
+    "subreddit": "fit_the_crime_dev"
   }
 }
