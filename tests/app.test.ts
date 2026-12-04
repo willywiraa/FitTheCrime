@@ -245,7 +245,7 @@ describe('playing in the browser', () => {
     // The other recent dockets, without the one just played.
     const rows = [...document.querySelectorAll('.past-row')].map((row) => row.textContent ?? '');
     expect(rows.length).toBeGreaterThan(0);
-    expect(rows.some((row) => row.includes('Docket #1'))).toBe(false);
+    expect(rows.some((row) => /Docket #1(?!\d)/.test(row))).toBe(false);
     expect(rows[0]).toMatch(/Docket #\d+\s*Today/);
   });
 

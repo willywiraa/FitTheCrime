@@ -4,7 +4,7 @@ import { currentCase, dayFrom, next, sentence, type DayState } from '@shared/cou
 import type { CourtContent } from '@shared/court/types';
 import { browserStore, loadSettings, saveSettings, type Settings } from '../lib/storage';
 import { api } from '../platform';
-import { playCue, type Cue } from './sound';
+import { playCue, preloadSounds, type Cue } from './sound';
 
 /** Root font sizes for the three text-size settings. */
 export const TEXT_SIZES = ['112.5%', '125%', '140%'] as const;
@@ -42,6 +42,7 @@ class Court {
       this.jury = { ...today.jury };
       this.state = dayFrom(today.docket, today.verdicts);
       this.status = 'ready';
+      if (this.settings.sound) preloadSounds();
       if (this.state.phase === 'report') void this.#finish();
     } catch (error) {
       console.error(error);

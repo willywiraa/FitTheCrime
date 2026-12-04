@@ -123,7 +123,7 @@ function audio(): AudioContext | null {
   if (typeof AudioContext === 'undefined') return null;
   if (!context) {
     context = new AudioContext();
-    loadSamples(context);
+    preloadSounds();
   }
   if (context.state === 'suspended') void context.resume();
   return context;
@@ -148,12 +148,21 @@ function prepare(buffer: AudioBuffer, level: number): Sample {
   return { buffer, start, gain: peak > 0 ? level / peak : 0 };
 }
 
-/** Fetches every recorded cue once, as soon as there is an AudioContext. */
-function loadSamples(ac: AudioContext): void {
+let preloading = false;
+
+/**
+ * Fetches and decodes every recorded cue once. Call it when the game opens, so
+ * even the first sound is ready: decoding takes longer than a tap. Decoding
+ * uses an offline context, which needs no tap; the buffers play in any context.
+ */
+export function preloadSounds(): void {
+  if (preloading || typeof OfflineAudioContext === 'undefined' || typeof fetch === 'undefined') return;
+  preloading = true;
+  const decoder = new OfflineAudioContext(1, 1, 44_100);
   for (const [cue, level] of Object.entries(LEVELS) as [Cue, number][]) {
     fetch(`${import.meta.env.BASE_URL}sfx/${cue}.mp3`)
       .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error(response.statusText))))
-      .then((data) => ac.decodeAudioData(data))
+      .then((data) => decoder.decodeAudioData(data))
       .then((buffer) => samples.set(cue, prepare(buffer, level)))
       .catch(() => {
         // The synthesized cue keeps playing in its place.

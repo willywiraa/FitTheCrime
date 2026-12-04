@@ -57,7 +57,7 @@ export async function openDocket(docket: PastDocket): Promise<void> {
 /** From the feed card to the full-size game. Must be called from a click. */
 export async function openGame(event: MouseEvent): Promise<void> {
   if (OFFLINE) {
-    location.href = './game.html';
+    location.href = `./game.html${location.search}`;
     return;
   }
   (await devvit()).requestExpandedMode(event, 'game');
@@ -66,7 +66,7 @@ export async function openGame(event: MouseEvent): Promise<void> {
 /** Back from the full-size game to the feed card, where possible. */
 export async function closeGame(event: MouseEvent): Promise<void> {
   if (OFFLINE) {
-    location.href = './splash.html';
+    location.href = `./splash.html${location.search}`;
     return;
   }
   try {
