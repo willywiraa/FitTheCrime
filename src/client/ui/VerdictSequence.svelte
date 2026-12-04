@@ -425,6 +425,54 @@
     }
   }
 
+  /* On a wide screen the paper and the jury sit beside a bigger stage, so nothing needs scrolling. */
+  @media (min-width: 900px) and (min-aspect-ratio: 4 / 3) {
+    .screen {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(17rem, 30%, 24rem);
+      grid-template-rows: auto auto 1fr;
+      align-content: start;
+      column-gap: 1.2rem;
+      row-gap: 0.9rem;
+      max-width: 88rem;
+    }
+
+    .screen > :global(.bar) {
+      grid-column: 1 / -1;
+    }
+
+    .stage {
+      grid-column: 1;
+      grid-row: 2 / span 2;
+      align-self: start;
+      width: min(100%, calc((100dvh - 7rem) * 16 / 9));
+    }
+
+    .after {
+      grid-column: 2;
+      grid-row: 2;
+      align-items: stretch;
+    }
+
+    .after :global(.headline) {
+      font-size: 1.45rem;
+    }
+
+    .after :global(.photo) {
+      width: 5rem;
+    }
+
+    .foot {
+      grid-column: 2;
+      grid-row: 3;
+      align-items: flex-start;
+    }
+
+    .next {
+      width: 100%;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .stage.shake {
       animation: none;

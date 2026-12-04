@@ -7,10 +7,11 @@ import { shuffle } from './rng';
 export const DOCKET_SIZE = 3;
 
 /**
- * Docket #1 for the stand-in server. On Reddit each subreddit counts from the
- * day its court first opened instead (see courtStart on the server).
+ * Docket #1 for the stand-in server, the day r/fit_the_crime_dev opened. On
+ * Reddit each subreddit counts from the day its court first opened instead
+ * (see courtStart on the server).
  */
-export const FIRST_DAY = '2026-11-25';
+export const FIRST_DAY = '2026-12-03';
 
 /** The first docket is chosen by hand, to open with the clearest contrast. */
 const PINNED: Readonly<Record<number, readonly string[]>> = {
