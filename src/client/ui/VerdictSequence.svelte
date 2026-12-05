@@ -91,6 +91,10 @@
     if (beat === DONE && !skipped) nextButton?.focus({ preventScroll: true });
   });
 
+  // The music fades out for the gavel and the scene, and returns with the verdict.
+  $effect(() => court.quietMusic(beat < DONE));
+  onMount(() => () => court.quietMusic(false));
+
   function onKeydown(event: KeyboardEvent): void {
     if (court.menuOpen || (event.key !== 'Enter' && event.key !== ' ')) return;
     if (event.target instanceof HTMLButtonElement) return;

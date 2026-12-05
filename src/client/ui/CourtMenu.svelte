@@ -54,6 +54,26 @@
     </div>
 
     <div class="setting">
+      <h3 id="{id}-music">Music</h3>
+      <div class="choices" role="group" aria-labelledby="{id}-music">
+        <button
+          type="button"
+          class="btn"
+          disabled={!court.settings.sound}
+          aria-pressed={court.settings.sound && court.settings.music}
+          onclick={() => court.setMusic(true)}>On</button
+        >
+        <button
+          type="button"
+          class="btn"
+          disabled={!court.settings.sound}
+          aria-pressed={!court.settings.sound || !court.settings.music}
+          onclick={() => court.setMusic(false)}>Off</button
+        >
+      </div>
+    </div>
+
+    <div class="setting">
       <h3 id="{id}-size">Text size</h3>
       <div class="choices" role="group" aria-labelledby="{id}-size">
         {#each SIZES as choice, i (choice.name)}
@@ -81,6 +101,7 @@
         <span class="key-hint">Q</span><span class="key-hint">W</span><span class="key-hint">E</span><span class="key-hint">R</span>
         cards · <span class="key-hint">Enter</span> sentence · <span class="key-hint">Space</span> skip
       </p>
+      <p class="credit">Music: “Deliberate Thought” by Kevin MacLeod (incompetech.com), CC BY 4.0</p>
     </section>
 
     {#if court.replaying}
@@ -206,6 +227,11 @@
 
   .keys {
     font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+
+  .credit {
+    font-size: 0.75rem;
     color: var(--ink-soft);
   }
 

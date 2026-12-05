@@ -72,4 +72,6 @@ tests/             Vitest tests, including the real game mounted in happy-dom
 
 ## Credits
 
-Icons by [Lucide](https://lucide.dev) (ISC licence). Typeface: Cormorant Garamond (SIL Open Font License). Every character, scene and sound effect is drawn or synthesized in code: there are no image or audio files besides the app icon, which is rendered from the game's own character rig.
+Icons by [Lucide](https://lucide.dev) (ISC licence). Typeface: Cormorant Garamond (SIL Open Font License). Every character and scene is drawn in code; the only image file is the app icon, rendered from the game's own character rig. Sound effects in `public/sfx/` were made with ElevenLabs by `scripts/make-sounds.mjs`, with synthesized stand-ins until they load.
+
+Music: "Deliberate Thought" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), licensed under [Creative Commons: By Attribution 4.0](http://creativecommons.org/licenses/by/4.0/). It plays quietly while you weigh a case, fades out for each verdict, and has its own switch in the menu. The file in `public/music/` is re-encoded as 96 kbps AAC to keep the download small.

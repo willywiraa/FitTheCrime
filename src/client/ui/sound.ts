@@ -129,6 +129,11 @@ function audio(): AudioContext | null {
   return context;
 }
 
+/** The one AudioContext, for the music too. Created on first use, which should follow a tap. */
+export function sharedAudio(): AudioContext | null {
+  return audio();
+}
+
 type Sample = { buffer: AudioBuffer; start: number; gain: number };
 
 const samples = new Map<Cue, Sample>();

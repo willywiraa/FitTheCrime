@@ -4,6 +4,7 @@ import { currentCase, dayFrom, next, sentence, type DayState } from '@shared/cou
 import type { CourtContent } from '@shared/court/types';
 import { browserStore, loadSettings, saveSettings, type Settings } from '../lib/storage';
 import { api } from '../platform';
+import { musicOn, musicQuiet } from './music';
 import { playCue, preloadSounds, type Cue } from './sound';
 
 /** Root font sizes for the three text-size settings. */
@@ -32,6 +33,7 @@ class Court {
   #kept: DayState | null = null;
   /** True right after a verdict is given, so its consequences play; false for one loaded from the server. */
   fresh = false;
+  #listening = false;
 
   async load(): Promise<void> {
     this.status = 'loading';
@@ -43,6 +45,7 @@ class Court {
       this.state = dayFrom(today.docket, today.verdicts);
       this.status = 'ready';
       if (this.settings.sound) preloadSounds();
+      this.#startMusicOnFirstTouch();
       if (this.state.phase === 'report') void this.#finish();
     } catch (error) {
       console.error(error);
@@ -113,6 +116,34 @@ class Court {
   setSound(sound: boolean): void {
     this.#setSettings({ ...this.settings, sound });
     if (sound) this.cue('select');
+    this.#syncMusic();
+  }
+
+  setMusic(music: boolean): void {
+    this.#setSettings({ ...this.settings, music });
+    this.#syncMusic();
+  }
+
+  /** The music steps aside while a verdict plays. */
+  quietMusic(quiet: boolean): void {
+    musicQuiet(quiet);
+  }
+
+  #syncMusic(): void {
+    musicOn(this.settings.sound && this.settings.music);
+  }
+
+  /** Browsers start sound only after a tap or key press, so the music waits for the first one. */
+  #startMusicOnFirstTouch(): void {
+    if (this.#listening || typeof window === 'undefined') return;
+    this.#listening = true;
+    const start = (): void => {
+      window.removeEventListener('pointerdown', start, true);
+      window.removeEventListener('keydown', start, true);
+      this.#syncMusic();
+    };
+    window.addEventListener('pointerdown', start, true);
+    window.addEventListener('keydown', start, true);
   }
 
   hideTips(): void {
